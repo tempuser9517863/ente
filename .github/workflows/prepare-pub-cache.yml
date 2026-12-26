@@ -15,11 +15,11 @@ jobs:
       - name: Checkout Ente source
         uses: actions/checkout@v4
 
-      - name: Install Flutter 3.47.8
+      - name: Install Flutter 3.50.1
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.47.8
+          flutter-version: 3.50.1
 
       - name: Verify Flutter
         run: flutter --version
@@ -61,7 +61,7 @@ jobs:
       - name: Upload complete dependency cache
         uses: actions/upload-artifact@v4
         with:
-          name: ente-pub-cache-windows-flutter-3.47.8
+          name: ente-pub-cache-windows-flutter-3.50.1
           path: ente-pub-cache/
           include-hidden-files: true
           if-no-files-found: error
