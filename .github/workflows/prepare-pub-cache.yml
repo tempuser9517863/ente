@@ -1,0 +1,58 @@
+
+name: Prepare Ente Flutter Dependency Cache
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Ente source
+        uses: actions/checkout@v4
+
+      - name: Install Flutter 3.47.8
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.8
+
+      - name: Verify Flutter
+        run: flutter --version
+
+      - name: Resolve Ente dependencies
+        working-directory: mobile
+        run: flutter pub get --enforce-lockfile
+
+      - name: Copy complete Pub cache
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:LOCALAPPDATA 'Pub\Cache'
+          $dest = Join-Path $env:GITHUB_WORKSPACE 'ente-pub-cache'
+
+          if (!(Test-Path $source)) {
+            throw "Pub cache was not created."
+          }
+
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+
+          robocopy $source $dest /E /COPY:DAT /DCOPY:DAT /R:2 /W:2
+
+          $result = $LASTEXITCODE
+
+          if ($result -ge 8) {
+            throw "Failed to copy Pub cache. Robocopy exit code: $result"
+          }
+
+      - name: Upload complete dependency cache
+        uses: actions/upload-artifact@v4
+        with:
+          name: ente-pub-cache-windows-flutter-3.47.8
+          path: ente-pub-cache/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
