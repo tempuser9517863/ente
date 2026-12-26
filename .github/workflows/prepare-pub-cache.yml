@@ -15,6 +15,9 @@ jobs:
       - name: Checkout Ente source
         uses: actions/checkout@v4
 
+      - name: Initialize Git submodules
+        run: git submodule update --init --recursive
+      
       - name: Install Flutter 3.50.1
         uses: subosito/flutter-action@v2
         with:
@@ -24,10 +27,15 @@ jobs:
       - name: Verify Flutter
         run: flutter --version
 
-      - name: Resolve Ente dependencies
+      - name: Resolve Ente Auth dependencies
         working-directory: mobile
-        run: flutter pub get
-
+        run: flutter pub get --enforce-lockfile
+        
+      - name: Save resolved lockfile
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:GITHUB_WORKSPACE\ente-auth-output" | Out-Null
+          Copy-Item "mobile\pubspec.lock" "$env:GITHUB_WORKSPACE\ente-auth-output\pubspec.lock"
 
       - name: Copy complete Pub cache
         shell: pwsh
@@ -58,11 +66,13 @@ jobs:
           exit 0
 
 
-      - name: Upload complete dependency cache
+      - name: Upload Ente Auth dependency files
         uses: actions/upload-artifact@v4
         with:
-          name: ente-pub-cache-windows-flutter-3.50.1
-          path: ente-pub-cache/
+          name: ente-auth-pub-cache-windows-flutter-3.50.1
+          path: |
+            ente-pub-cache/
+            ente-auth-output/pubspec.lock
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
