@@ -28,9 +28,13 @@ jobs:
         working-directory: mobile
         run: flutter pub get
 
+
       - name: Copy complete Pub cache
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+
           $source = Join-Path $env:LOCALAPPDATA 'Pub\Cache'
           $dest = Join-Path $env:GITHUB_WORKSPACE 'ente-pub-cache'
 
@@ -40,13 +44,19 @@ jobs:
 
           New-Item -ItemType Directory -Force -Path $dest | Out-Null
 
-          robocopy $source $dest /E /COPY:DAT /DCOPY:DAT /R:2 /W:2
+          robocopy $source $dest /E /COPY:DAT /DCOPY:DAT /R:2 /W:2 /NFL /NDL /NP /NJH /NJS
 
           $result = $LASTEXITCODE
+
+          Write-Host "Robocopy exit code: $result"
 
           if ($result -ge 8) {
             throw "Failed to copy Pub cache. Robocopy exit code: $result"
           }
+
+          Write-Host "Pub cache copied successfully."
+          exit 0
+
 
       - name: Upload complete dependency cache
         uses: actions/upload-artifact@v4
