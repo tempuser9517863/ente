@@ -27,9 +27,23 @@ jobs:
       - name: Verify Flutter
         run: flutter --version
 
-      - name: Resolve Ente Auth dependencies
+      - name: Resolve Ente dependencies
         working-directory: mobile
         run: flutter pub get --enforce-lockfile
+
+      - name: Explicitly cache home_widget 0.8.0
+        run: flutter pub cache add home_widget --version 0.8.0
+
+      - name: Verify home_widget cache
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:LOCALAPPDATA 'Pub\Cache\hosted\pub.dev\home_widget-0.8.0'
+
+          if (!(Test-Path $package)) {
+            throw "home_widget 0.8.0 is missing from Pub cache."
+          }
+
+          Write-Host "home_widget 0.8.0 successfully cached."
         
       - name: Save resolved lockfile
         shell: pwsh
